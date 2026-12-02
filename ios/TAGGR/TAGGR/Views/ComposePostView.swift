@@ -145,9 +145,7 @@ struct ComposePostView: View {
             }
         }
         .environmentObject(editingController)
-        .onChange(of: selectedPhotos) { _, items in
-            loadPhotos(items)
-        }
+        .modifier(SelectedPhotosObserver(selectedPhotos: selectedPhotos, onChange: loadPhotos))
         .onChange(of: draft.text) { _, _ in
             draft.contentDidChange()
             draft.scheduleSave()
@@ -1556,6 +1554,17 @@ struct ComposeSelectableTextEditor: UIViewRepresentable {
             controller.pendingSelection = nil
             if controller.pendingSelectionRequestsFocus { view.becomeFirstResponder() }
             view.selectedRange = local
+        }
+    }
+}
+
+private struct SelectedPhotosObserver: ViewModifier {
+    let selectedPhotos: [PhotosPickerItem]
+    let onChange: ([PhotosPickerItem]) -> Void
+
+    func body(content: Content) -> some View {
+        content.onChange(of: selectedPhotos) { _, items in
+            onChange(items)
         }
     }
 }
